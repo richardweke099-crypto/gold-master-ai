@@ -1,9 +1,11 @@
+
 name: Build GOLD MASTER AI APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   build:
@@ -13,10 +15,38 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check project ZIP
+        run: |
+          ls -lah
+          test -f gold_master_ai_android_phone_apk_build.zip
+
       - name: Extract project ZIP
         run: |
-          unzip -o gold_master_ai_android_phone_apk_build.zip -d extracted
-          cp -a extracted/. .
+          mkdir -p extracted
+          unzip -q gold_master_ai_android_phone_apk_build.zip -d extracted
+
+      - name: Locate Android project
+        run: |
+          echo "Searching for Android project..."
+          find extracted -type f \( \
+            -name "settings.gradle" -o \
+            -name "settings.gradle.kts" \
+          \)
+
+          PROJECT_FILE=$(find extracted -type f \( \
+            -name "settings.gradle" -o \
+            -name "settings.gradle.kts" \
+          \) | head -n 1)
+
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "ERROR: Android Gradle project not found."
+            find extracted -maxdepth 5 -type f | head -100
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Found project: $PROJECT_DIR"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -30,10 +60,20 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: gradle assembleDebug
+        run: |
+          cd "$PROJECT_DIR"
+
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          else
+            gradle assembleDebug
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: gold-master-ai-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          
