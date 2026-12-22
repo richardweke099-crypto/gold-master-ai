@@ -29,8 +29,11 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
-        run: gradle assembleDebug
+      - name: Locate Android project
+        run: |
+          echo "Searching for Gradle project files"
+          find . -type f \( -name "settings.gradle" -o -name "settings.gradle.kts" -o -name "build.gradle" -o -name "build.gradle.kts" \)
+          echo "Search complete"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
