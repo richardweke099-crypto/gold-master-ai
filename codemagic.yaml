@@ -1,0 +1,23 @@
+workflows:
+  gold-master-ai:
+    name: GOLD MASTER AI Android
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    scripts:
+      - name: Extract Android project
+        script: |
+          unzip -o gold_master_ai_android_phone_apk_build.zip -d project
+
+      - name: Configure Android SDK
+        script: |
+          cd project
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+
+      - name: Build APK
+        script: |
+          cd project
+          gradle assembleDebug
+
+    artifacts:
+      - project/app/build/outputs/apk/debug/app-debug.apk
