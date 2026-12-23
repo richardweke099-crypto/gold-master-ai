@@ -25,7 +25,9 @@ jobs:
           mkdir -p extracted
           unzip -q gold_master_ai_android_phone_apk_build.zip -d extracted
 
-      - name: Locate Android project
+      - name: Locate Android project- name: Copy Gradle properties
+  run: |
+    cp gradle.properties "$PROJECT_DIR/gradle.properties"
         run: |
           echo "Searching for Android project..."
           find extracted -type f \( \
