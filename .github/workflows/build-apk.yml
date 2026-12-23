@@ -1,29 +1,120 @@
-- name: Setup Node.js environment
-  uses: actions/setup-node@v7.2.0
-  with:
-    # Version Spec of the version to use. Examples: 12.x, 10.15.1, >=10.15.0.
-    node-version: # optional
-    # File containing the version Spec of the version to use.  Examples: package.json, .nvmrc, .node-version, .tool-versions, mise.toml.
-    node-version-file: # optional
-    # Target architecture for Node to use. Examples: x86, x64. Will use system architecture by default.
-    architecture: # optional
-    # Set this option if you want the action to check for the latest available version that satisfies the version spec.
-    check-latest: # optional
-    # Allow alpha releases when no stable release matches the version spec.
-    allow-alpha: # optional
-    # Optional registry to set up for auth. Will set the registry in a project level .npmrc and .yarnrc file, and set up auth to read in from env.NODE_AUTH_TOKEN.
-    registry-url: # optional
-    # Optional scope for authenticating against scoped registries. Will fall back to the repository owner when using the GitHub Packages registry (https://npm.pkg.github.com/).
-    scope: # optional
-    # Used to pull node distributions from node-versions. Since there's a default, this is typically not supplied by the user. When running this action on github.com, the default value is sufficient. When running on GHES, you can pass a personal access token for github.com if you are experiencing rate limiting.
-    token: # optional, default is ${{ github.server_url == 'https://github.com' && github.token || '' }}
-    # Used to specify a package manager for caching in the default directory. Supported values: npm, yarn, pnpm.
-    cache: # optional
-    # Set to false to disable automatic caching. By default, caching is enabled when either devEngines.packageManager or the top-level packageManager field in package.json specifies npm as the package manager.
-    package-manager-cache: # optional, default is true
-    # Used to specify the path to a dependency file: package-lock.json, yarn.lock, etc. Supports wildcards or a list of file names for caching multiple dependencies.
-    cache-dependency-path: # optional
-    # Used to specify an alternative mirror to download Node.js binaries from
-    mirror: # optional
-    # The token used as Authorization header when fetching from the mirror
-    mirror-token: # optional
+
+name: GOLD MASTER AI Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Android project ZIP
+        shell: bash
+        run: |
+          mkdir -p extracted
+
+          while IFS= read -r -d '' zipfile; do
+            echo "Extracting: $zipfile"
+            unzip -oq "$zipfile" -d extracted
+          done < <(
+            find . -maxdepth 2 -type f \
+              -iname "*.zip" \
+              -not -path "./.git/*" -print0
+          )
+
+      - name: Locate Android project
+        shell: bash
+        run: |
+          PROJECT_DIR=""
+
+          if [ -d "extracted" ]; then
+            PROJECT_FILE=$(find "$GITHUB_WORKSPACE/extracted" \
+              -type f \
+              \( -name "settings.gradle" \
+              -o -name "settings.gradle.kts" \) \
+              -print -quit)
+          fi
+
+          if [ -z "${PROJECT_FILE:-}" ]; then
+            PROJECT_FILE=$(find "$GITHUB_WORKSPACE" \
+              -path "*/.git" -prune -o \
+              -path "*/build" -prune -o \
+              -type f \
+              \( -name "settings.gradle" \
+              -o -name "settings.gradle.kts" \) \
+              -print -quit)
+          fi
+
+          if [ -z "${PROJECT_FILE:-}" ]; then
+            echo "ERROR: Android settings.gradle not found."
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
+
+          echo "Android project found: $PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Configure Gradle properties
+        shell: bash
+        run: |
+          touch "$PROJECT_DIR/gradle.properties"
+
+          if [ -f "$GITHUB_WORKSPACE/gradle.properties" ] && \
+             [ "$GITHUB_WORKSPACE/gradle.properties" != "$PROJECT_DIR/gradle.properties" ]; then
+            cat "$GITHUB_WORKSPACE/gradle.properties" \
+              >> "$PROJECT_DIR/gradle.properties"
+          fi
+
+          cat >> "$PROJECT_DIR/gradle.properties" <<'EOF'
+          android.useAndroidX=true
+          android.enableJetifier=true
+          EOF
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare Gradle wrapper
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
+
+          if [ ! -f "./gradlew" ]; then
+            echo "ERROR: Gradle wrapper gradlew is missing."
+            exit 1
+          fi
+
+          chmod +x ./gradlew
+
+      - name: Build Debug APK
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GOLD-MASTER-AI-APK
+          path: |
+            ${{ env.PROJECT_DIR }}/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
