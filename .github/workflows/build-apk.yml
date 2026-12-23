@@ -83,8 +83,8 @@ jobs:
           android.enableJetifier=true
           EOF
 
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
+          - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
         with:
           distribution: temurin
           java-version: '17'
