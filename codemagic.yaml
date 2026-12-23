@@ -1,3 +1,4 @@
+
 workflows:
   gold-master-ai:
     name: GOLD MASTER AI Android
@@ -5,19 +6,28 @@ workflows:
     instance_type: mac_mini_m2
 
     scripts:
-      - name: Extract Android project
+      - name: Extract and build Android project
         script: |
+          set -e
+
           unzip -o gold_master_ai_android_phone_apk_build.zip -d project
 
-      - name: Configure Android SDK
-        script: |
-          cd project
+          PROJECT_DIR=$(find project -type f \( -name settings.gradle.kts -o -name settings.gradle \) -print -quit | xargs dirname)
+
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "ERROR: Gradle project folder not found."
+            find project -maxdepth 4 -type f
+            exit 1
+          fi
+
+          echo "Found Android project at: $PROJECT_DIR"
+
+          cd "$PROJECT_DIR"
+
           echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
 
-      - name: Build APK
-        script: |
-          cd project
           gradle assembleDebug
 
     artifacts:
-      - project/app/build/outputs/apk/debug/app-debug.apk
+      - project/**/app/build/outputs/apk/debug/app-debug.apk
+      
