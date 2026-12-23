@@ -25,9 +25,7 @@ jobs:
           mkdir -p extracted
           unzip -q gold_master_ai_android_phone_apk_build.zip -d extracted
 
-      - name: Locate Android project-
-  run: |
-    cp gradle.properties "$PROJECT_DIR/gradle.properties"
+      - name: Locate Android project
         run: |
           echo "Searching for Android project..."
           find extracted -type f \( \
@@ -41,8 +39,8 @@ jobs:
           \) | head -n 1)
 
           if [ -z "$PROJECT_FILE" ]; then
-            echo "ERROR: Android Gradle project not found."
-            find extracted -maxdepth 5 -type f | head -100
+            echo "ERROR: Android Gradle project not found"
+            find extracted -maxdepth 5 -type f
             exit 1
           fi
 
@@ -50,6 +48,9 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Found project: $PROJECT_DIR"
 
+      - name: Copy Gradle properties
+        run: |
+          cp gradle.properties "$PROJECT_DIR/gradle.properties"
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
