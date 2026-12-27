@@ -1,4 +1,5 @@
  
+<!doctype html> 
 <!doctype html>
 <html lang="en">
 <head>
@@ -393,3 +394,71 @@ window.addEventListener("resize",()=>{if(bars.length)analyze();else draw();});
 </script>
 </body>
 </html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b111b">
+<title>GOLD MASTER AI</title>
+<style>
+:root{--bg:#0b111b;--p:#142132;--line:#2a3c52;--muted:#91a4bb;--txt:#eef4fb;--gold:#e0b44c;--green:#28c58a;--red:#ff6475;--blue:#5c9cff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#20344d,#0b111b 60%);color:var(--txt);font:14px system-ui,Arial}
+.wrap{max-width:1150px;margin:auto;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 0 18px;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#f2d17b,#9b6d16);display:grid;place-items:center;color:#111827;font-size:24px;font-weight:900}
+.brand h1{font-size:17px;margin:0}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.4px}
+.pill{border:1px solid #806b35;color:#f1d27c;background:#302817;border-radius:30px;padding:7px 10px;font-size:10px;font-weight:bold}
+.panel{background:linear-gradient(145deg,#142132,#101b29);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:14px;box-shadow:0 12px 30px #0002}
+h2{font-size:15px;margin:0 0 12px}
+.muted,.note{color:var(--muted)}
+.note{font-size:11px;line-height:1.5}
+.grid{display:grid;grid-template-columns:1.4fr .9fr;gap:14px}
+.controls{display:grid;grid-template-columns:1fr 1fr auto;gap:9px;margin-bottom:13px}
+select,button,.filebtn{background:#1b2b40;color:var(--txt);border:1px solid #30465f;border-radius:10px;padding:11px;font:inherit;min-width:0}
+button{font-weight:700;cursor:pointer}
+.primary{background:linear-gradient(120deg,#d7a83f,#f0ce77);color:#111827;border:0}
+.filebtn{display:flex;justify-content:center;align-items:center;font-size:12px;font-weight:bold;cursor:pointer}
+input[type=file]{display:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#0d1826;border:1px solid #23364c;border-radius:12px;padding:11px}
+.stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}
+.stat strong{display:block;font-size:17px;margin-top:7px}
+.charthead,.sectiontitle{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chartbox{height:300px;background:#0b1420;border:1px solid #203147;border-radius:12px;overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin-top:8px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+.rows{display:grid;gap:10px}
+.row{display:flex;justify-content:space-between;gap:8px;padding-bottom:9px;border-bottom:1px solid #24364a}
+.row:last-child{border:0;padding:0}
+.row span:first-child{color:var(--muted)}
+.signal{font-size:23px;font-weight:850;margin:7px 0}
+.wait{color:#f1c96d}
+.buy{color:var(--green)}
+.sell{color:var(--red)}
+.badge{font-size:10px;font-weight:bold;border-radius:30px;padding:5px 8px;background:#26374b;color:#cbd8e7}
+.bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bottom button{font-size:11px;padding:11px 4px}
+.foot{text-align:center;color:#71849a;font-size:10px;padding:8px 0 22px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{padding:11px}.chartbox{height:255px}.controls{grid-template-columns:1fr 1fr}.filebtn{grid-column:1/-1}.panel{padding:13px}.stat{padding:9px 7px}.stat strong{font-size:15px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<header class="top">
+ <div class="brand">
+  <div class="logo">✦</div>
+  <div><h1>GOLD MASTER AI</h1><small>MARKET ANALYSIS TERMINAL</small></div>
+ </div>
+ <div class="pill" id="connection">● CONNECTING</div>
+</header>
+
+<section class="panel">
+ <div class="sectiontitle"><h2>Market overview</h2><span class="badge">LIVE DATA BRIDGE</span></div>
+ <div class="controls">
+  <select id="market">
+   <option>XAUUSD</option><option>EURUSD
