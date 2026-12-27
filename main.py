@@ -3,13 +3,16 @@ import hmac
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-app = FastAPI(
-    title="GOLD MASTER AI API",
-    version="1.0.0",
-    description="Read-only MT5 market-data receiver for GOLD MASTER AI.",
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
 )
 
 API_TOKEN = os.getenv("API_TOKEN", "").strip()
