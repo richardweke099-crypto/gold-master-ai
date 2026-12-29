@@ -1,129 +1,605 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GOLD MASTER AI</title>
+
 <style>
-:root{--bg:#0b111b;--panel:#142132;--line:#2a3c52;--gold:#e7b84b;--muted:#91a4bb;--green:#31c48d;--red:#f16b72;--white:#eef4fb}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:14px Arial,sans-serif;padding:16px}
-main{max-width:1100px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-h1{font-size:22px;margin:0;color:var(--gold)}.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
-.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,select,input{background:#0d1826;color:var(--white);border:1px solid var(--line);border-radius:8px;padding:10px}
-button{cursor:pointer}button.active{background:var(--gold);color:#151515;border-color:var(--gold);font-weight:bold}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.stat{background:#0d1826;border:1px solid var(--line);border-radius:9px;padding:12px}.stat small{display:block;color:var(--muted);margin-bottom:7px}.stat strong{font-size:18px}
-#chart{width:100%;height:300px;display:block;background:#0d1826;border-radius:8px}
-.signal{font-size:22px;font-weight:bold;color:var(--gold)}.green{color:var(--green)}.red{color:var(--red)}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}footer{color:var(--muted);font-size:12px;padding:12px 0}
-@media(max-width:600px){body{padding:10px}#chart{height:240px}}
+:root{
+ --bg:#0b111b;
+ --panel:#142132;
+ --line:#2a3c52;
+ --gold:#e7b84b;
+ --muted:#91a4bb;
+ --green:#31c48d;
+ --red:#f16b72;
+ --white:#eef4fb
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--white);
+ font:14px Arial,sans-serif;padding:16px
+}
+main{max-width:1100px;margin:auto}
+.top{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;flex-wrap:wrap;margin-bottom:16px
+}
+h1{font-size:22px;margin:0;color:var(--gold)}
+.muted{color:var(--muted)}
+.panel{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:12px;padding:14px;margin:12px 0
+}
+.controls{
+ display:flex;gap:8px;flex-wrap:wrap;align-items:center
+}
+button,select,input{
+ background:#0d1826;color:var(--white);
+ border:1px solid var(--line);border-radius:8px;padding:10px
+}
+button{cursor:pointer}
+button.active{
+ background:var(--gold);color:#151515;
+ border-color:var(--gold);font-weight:bold
+}
+button:disabled{opacity:.5;cursor:wait}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:10px
+}
+.stat{
+ background:#0d1826;border:1px solid var(--line);
+ border-radius:9px;padding:12px
+}
+.stat small{
+ display:block;color:var(--muted);margin-bottom:7px
+}
+.stat strong{font-size:18px}
+#chart{
+ width:100%;height:300px;display:block;
+ background:#0d1826;border-radius:8px
+}
+.signal{font-size:22px;font-weight:bold;color:var(--gold)}
+.green{color:var(--green)}
+.red{color:var(--red)}
+footer{color:var(--muted);font-size:12px;padding:12px 0}
+@media(max-width:600px){
+ body{padding:10px}
+ #chart{height:240px}
+}
 </style>
 </head>
+
 <body>
 <main>
- <div class="top">
-  <div><h1>GOLD MASTER AI</h1><div class="muted">Market analysis dashboard · Manual trading only</div></div>
-  <div id="status" class="muted">SAMPLE MODE</div>
+
+<div class="top">
+ <div>
+  <h1>GOLD MASTER AI</h1>
+  <div class="muted">Market analysis dashboard · Manual trading only</div>
  </div>
- <section class="panel">
-  <div class="controls">
-   <button id="sampleBtn" class="active">Sample Mode</button>
-   <button id="liveBtn">Live MT5 Mode</button>
-   <select id="symbol"><option>XAUUSD</option><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>USDCHF</option><option>AUDUSD</option><option>USDCAD</option><option>NZDUSD</option><option>EURJPY</option><option>GBPJPY</option></select>
-   <select id="tf"><option>M15</option><option>M30</option><option selected>H1</option><option>H4</option></select>
-   <button id="refresh">Refresh</button>
+ <div id="status" class="muted">SAMPLE MODE</div>
+</div>
+
+<section class="panel">
+ <div class="controls">
+  <button id="sampleBtn" class="active">Sample Mode</button>
+  <button id="liveBtn">Live MT5 Mode</button>
+
+  <select id="symbol">
+   <option value="XAUUSD">XAUUSD</option>
+   <option value="EURUSD">EURUSD</option>
+   <option value="GBPUSD">GBPUSD</option>
+   <option value="USDJPY">USDJPY</option>
+   <option value="USDCHF">USDCHF</option>
+   <option value="AUDUSD">AUDUSD</option>
+   <option value="USDCAD">USDCAD</option>
+   <option value="NZDUSD">NZDUSD</option>
+   <option value="EURJPY">EURJPY</option>
+   <option value="GBPJPY">GBPJPY</option>
+  </select>
+
+  <select id="tf">
+   <option>M15</option>
+   <option>M30</option>
+   <option selected>H1</option>
+   <option>H4</option>
+  </select>
+
+  <button id="refresh">Refresh</button>
+ </div>
+
+ <p class="muted" id="notice">
+ Sample candles are simulated for testing and are not live market prices.
+ </p>
+</section>
+
+<section class="panel">
+ <canvas id="chart"></canvas>
+</section>
+
+<section class="grid">
+ <div class="stat">
+  <small>Last close</small>
+  <strong id="close">—</strong>
+ </div>
+ <div class="stat">
+  <small>RSI (14)</small>
+  <strong id="rsi">—</strong>
+ </div>
+ <div class="stat">
+  <small>EMA 20 / EMA 50</small>
+  <strong id="ema">—</strong>
+ </div>
+ <div class="stat">
+  <small>ATR (14)</small>
+  <strong id="atr">—</strong>
+ </div>
+</section>
+
+<section class="panel">
+ <div class="muted">RULE-BASED CHECK (NOT A GUARANTEED SIGNAL)</div>
+
+ <p class="signal" id="signal">WAIT</p>
+ <p id="reason" class="muted">Waiting for candles.</p>
+
+ <div class="grid">
+  <div class="stat">
+   <small>Entry reference</small>
+   <strong id="entry">—</strong>
   </div>
-  <p class="muted" id="notice">Sample candles are simulated for testing and are not live market prices.</p>
- </section>
- <section class="panel"><canvas id="chart"></canvas></section>
- <section class="grid">
-  <div class="stat"><small>Last close</small><strong id="close">—</strong></div>
-  <div class="stat"><small>RSI (14)</small><strong id="rsi">—</strong></div>
-  <div class="stat"><small>EMA 20 / EMA 50</small><strong id="ema">—</strong></div>
-  <div class="stat"><small>ATR (14)</small><strong id="atr">—</strong></div>
- </section>
- <section class="panel">
-  <div class="muted">RULE-BASED CHECK (NOT A GUARANTEED SIGNAL)</div>
-  <p class="signal" id="signal">WAIT</p>
-  <p id="reason" class="muted">Waiting for candles.</p>
-  <div class="grid">
-   <div class="stat"><small>Entry reference</small><strong id="entry">—</strong></div>
-   <div class="stat"><small>Stop loss reference</small><strong id="sl">—</strong></div>
-   <div class="stat"><small>Target reference (1:2)</small><strong id="tp">—</strong></div>
-   <div class="stat"><small>Structure range</small><strong id="range">—</strong></div>
+  <div class="stat">
+   <small>Stop loss reference</small>
+   <strong id="sl">—</strong>
   </div>
- </section>
- <section class="panel">
-  <div class="controls"><strong>Import candle CSV</strong><input id="csv" type="file" accept=".csv,text/csv"><button id="export">Export analysis</button></div>
-  <p class="muted">CSV columns: time, open, high, low, close. Importing a CSV replaces the displayed candles.</p>
- </section>
- <footer>Live data endpoint: https://gold-master-ai-8fhn.onrender.com/api/mt5/latest-data<br>Read-only dashboard. It does not place trades. Live mode requires the MT5 bridge to send data.</footer>
+  <div class="stat">
+   <small>Target reference (1:2)</small>
+   <strong id="tp">—</strong>
+  </div>
+  <div class="stat">
+   <small>Structure range</small>
+   <strong id="range">—</strong>
+  </div>
+ </div>
+</section>
+
+<section class="panel">
+ <div class="controls">
+  <strong>Import candle CSV</strong>
+  <input id="csv" type="file" accept=".csv,text/csv">
+  <button id="export">Export analysis</button>
+ </div>
+ <p class="muted">
+ CSV columns: time, open, high, low, close.
+ Importing a CSV replaces the displayed candles.
+ </p>
+</section>
+
+<footer>
+ Live data endpoint:
+ https://gold-master-ai-8fhn.onrender.com/api/mt5/latest-data/{symbol}<br>
+ Read-only dashboard. It does not place trades.
+ Live mode requires the MT5 bridge to send data.
+</footer>
+
 </main>
+
 <script>
-const API='https://gold-master-ai-8fhn.onrender.com/api/mt5/latest-data';
-let candles=[],mode='sample',lastAnalysis=null;
-const $=id=>document.getElementById(id);
-function rand(a,b){return a+Math.random()*(b-a)}
+const API =
+ 'https://gold-master-ai-8fhn.onrender.com/api/mt5/latest-data';
+
+let candles = [];
+let mode = 'sample';
+let lastAnalysis = null;
+
+const $ = id => document.getElementById(id);
+
+// Exness symbols use the "m" suffix.
+function getBrokerSymbol(){
+ return $('symbol').value + 'm';
+}
+
+function rand(a,b){
+ return a + Math.random() * (b-a);
+}
+
 function makeSample(){
- let p=2650,arr=[],now=Math.floor(Date.now()/1000);
- for(let i=100;i>0;i--){let o=p;p+=rand(-5,5);let c=p;arr.push({time:now-i*3600,open:o,high:Math.max(o,c)+rand(.2,2),low:Math.min(o,c)-rand(.2,2),close:c,tick_volume:Math.round(rand(100,900))})}
+ let p = 2650;
+ let arr = [];
+ let now = Math.floor(Date.now()/1000);
+
+ for(let i=100;i>0;i--){
+  let o=p;
+  p += rand(-5,5);
+  let c=p;
+
+  arr.push({
+   time:now-i*3600,
+   open:o,
+   high:Math.max(o,c)+rand(.2,2),
+   low:Math.min(o,c)-rand(.2,2),
+   close:c,
+   tick_volume:Math.round(rand(100,900))
+  });
+ }
+
  return arr;
 }
-function avg(a){return a.reduce((x,y)=>x+y,0)/a.length}
-function ema(values,n){let k=2/(n+1),v=values[0];for(let i=1;i<values.length;i++)v=values[i]*k+v*(1-k);return v}
-function rsi(v){if(v.length<15)return 50;let gains=0,loss=0;for(let i=v.length-14;i<v.length;i++){let d=v[i]-v[i-1];if(d>0)gains+=d;else loss-=d}if(!loss)return 100;return 100-100/(1+(gains/14)/(loss/14))}
+
+function avg(a){
+ return a.reduce((x,y)=>x+y,0)/a.length;
+}
+
+function ema(values,n){
+ let k=2/(n+1);
+ let v=values[0];
+
+ for(let i=1;i<values.length;i++){
+  v=values[i]*k+v*(1-k);
+ }
+
+ return v;
+}
+
+function rsi(v){
+ if(v.length<15)return 50;
+
+ let gains=0,loss=0;
+
+ for(let i=v.length-14;i<v.length;i++){
+  let d=v[i]-v[i-1];
+  if(d>0)gains+=d;
+  else loss-=d;
+ }
+
+ if(!loss)return 100;
+
+ return 100-100/(1+(gains/14)/(loss/14));
+}
+
 function analyze(){
+
  if(!candles.length)return;
- let c=candles.map(x=>+x.close).filter(Number.isFinite);if(c.length<20)return;
- let last=c[c.length-1],e20=ema(c.slice(-Math.min(80,c.length)),20),e50=ema(c.slice(-Math.min(150,c.length)),50),rv=rsi(c);
- let tr=candles.slice(-14).map(x=>x.high-x.low),atr=avg(tr);
- let recent=candles.slice(-20),high=Math.max(...recent.map(x=>+x.high)),low=Math.min(...recent.map(x=>+x.low));
- let sig='WAIT',why='No clear alignment. Wait for confirmation.';
- if(e20>e50&&last>e20&&rv>50&&rv<70){sig='BUY';why='EMA20 is above EMA50 and price is above EMA20. This is only a basic trend check.'}
- if(e20<e50&&last<e20&&rv<50&&rv>30){sig='SELL';why='EMA20 is below EMA50 and price is below EMA20. This is only a basic trend check.'}
- $('signal').textContent=sig;$('signal').className='signal '+(sig==='BUY'?'green':sig==='SELL'?'red':'');
- $('reason').textContent=why;$('close').textContent=last.toFixed(2);$('rsi').textContent=rv.toFixed(1);
- $('ema').textContent=e20.toFixed(2)+' / '+e50.toFixed(2);$('atr').textContent=atr.toFixed(2);
- $('entry').textContent=last.toFixed(2);$('sl').textContent=(sig==='BUY'?last-atr:sig==='SELL'?last+atr:last).toFixed(2);
- $('tp').textContent=(sig==='BUY'?last+2*atr:sig==='SELL'?last-2*atr:last).toFixed(2);
- $('range').textContent=low.toFixed(2)+' – '+high.toFixed(2);
- lastAnalysis={mode,symbol:$('symbol').value,timeframe:$('tf').value,signal:sig,close:last,rsi:rv,ema20:e20,ema50:e50,atr,rangeHigh:high,rangeLow:low};
+
+ let valid = candles.filter(x =>
+  Number.isFinite(+x.close) &&
+  Number.isFinite(+x.high) &&
+  Number.isFinite(+x.low) &&
+  Number.isFinite(+x.open)
+ );
+
+ if(valid.length<20){
+  $('notice').textContent='Not enough valid candles for analysis.';
+  return;
+ }
+
+ candles=valid;
+
+ let c=candles.map(x=>+x.close);
+
+ let last=c[c.length-1];
+
+ let e20=ema(c.slice(-Math.min(80,c.length)),20);
+ let e50=ema(c.slice(-Math.min(150,c.length)),50);
+
+ let rv=rsi(c);
+
+ let tr=candles.slice(-14).map(x=>+x.high-(+x.low));
+ let atr=avg(tr);
+
+ let recent=candles.slice(-20);
+
+ let high=Math.max(...recent.map(x=>+x.high));
+ let low=Math.min(...recent.map(x=>+x.low));
+
+ let sig='WAIT';
+ let why='No clear alignment. Wait for confirmation.';
+
+ if(e20>e50 && last>e20 && rv>50 && rv<70){
+  sig='BUY';
+  why='EMA20 is above EMA50 and price is above EMA20. This is only a basic trend check.';
+ }
+
+ if(e20<e50 && last<e20 && rv<50 && rv>30){
+  sig='SELL';
+  why='EMA20 is below EMA50 and price is below EMA20. This is only a basic trend check.';
+ }
+
+ $('signal').textContent=sig;
+ $('signal').className='signal '+(
+  sig==='BUY'?'green':sig==='SELL'?'red':''
+ );
+
+ $('reason').textContent=why;
+ $('close').textContent=last.toFixed(5);
+ $('rsi').textContent=rv.toFixed(1);
+ $('ema').textContent=e20.toFixed(5)+' / '+e50.toFixed(5);
+ $('atr').textContent=atr.toFixed(5);
+
+ $('entry').textContent=last.toFixed(5);
+
+ $('sl').textContent=(
+  sig==='BUY'?last-atr:
+  sig==='SELL'?last+atr:last
+ ).toFixed(5);
+
+ $('tp').textContent=(
+  sig==='BUY'?last+2*atr:
+  sig==='SELL'?last-2*atr:last
+ ).toFixed(5);
+
+ $('range').textContent=low.toFixed(5)+' – '+high.toFixed(5);
+
+ lastAnalysis={
+  mode,
+  symbol:$('symbol').value,
+  brokerSymbol:getBrokerSymbol(),
+  timeframe:$('tf').value,
+  signal:sig,
+  close:last,
+  rsi:rv,
+  ema20:e20,
+  ema50:e50,
+  atr,
+  rangeHigh:high,
+  rangeLow:low
+ };
+
  draw();
 }
+
 function draw(){
- const cv=$('chart'),ctx=cv.getContext('2d'),w=cv.clientWidth,h=cv.clientHeight,dpr=window.devicePixelRatio||1;
- cv.width=w*dpr;cv.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+
+ const cv=$('chart');
+ const ctx=cv.getContext('2d');
+
+ const w=cv.clientWidth;
+ const h=cv.clientHeight;
+ const dpr=window.devicePixelRatio||1;
+
+ cv.width=w*dpr;
+ cv.height=h*dpr;
+
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,w,h);
+
  if(!candles.length)return;
- let data=candles.slice(-65),min=Math.min(...data.map(x=>+x.low)),max=Math.max(...data.map(x=>+x.high)),pad=18;
- let y=v=>pad+(max-v)/(max-min||1)*(h-2*pad),step=(w-30)/data.length;
- ctx.strokeStyle='#26394e';ctx.lineWidth=1;
- for(let i=0;i<5;i++){let yy=pad+i*(h-2*pad)/4;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke()}
- data.forEach((c,i)=>{let x=15+i*step+step/2,up=c.close>=c.open;ctx.strokeStyle=ctx.fillStyle=up?'#31c48d':'#f16b72';ctx.beginPath();ctx.moveTo(x,y(c.high));ctx.lineTo(x,y(c.low));ctx.stroke();let top=y(Math.max(c.open,c.close)),bottom=y(Math.min(c.open,c.close));ctx.fillRect(x-step*.28,top,Math.max(2,step*.56),Math.max(1,bottom-top))});
+
+ let data=candles.slice(-65);
+
+ let min=Math.min(...data.map(x=>+x.low));
+ let max=Math.max(...data.map(x=>+x.high));
+
+ let pad=18;
+
+ let y=v=>pad+(max-v)/(max-min||1)*(h-2*pad);
+ let step=(w-30)/data.length;
+
+ ctx.strokeStyle='#26394e';
+ ctx.lineWidth=1;
+
+ for(let i=0;i<5;i++){
+  let yy=pad+i*(h-2*pad)/4;
+  ctx.beginPath();
+  ctx.moveTo(0,yy);
+  ctx.lineTo(w,yy);
+  ctx.stroke();
+ }
+
+ data.forEach((c,i)=>{
+
+  let x=15+i*step+step/2;
+  let up=c.close>=c.open;
+
+  ctx.strokeStyle=ctx.fillStyle=
+   up?'#31c48d':'#f16b72';
+
+  ctx.beginPath();
+  ctx.moveTo(x,y(c.high));
+  ctx.lineTo(x,y(c.low));
+  ctx.stroke();
+
+  let top=y(Math.max(c.open,c.close));
+  let bottom=y(Math.min(c.open,c.close));
+
+  ctx.fillRect(
+   x-step*.28,
+   top,
+   Math.max(2,step*.56),
+   Math.max(1,bottom-top)
+  );
+ });
 }
-function setMode(m){mode=m;$('sampleBtn').classList.toggle('active',m==='sample');$('liveBtn').classList.toggle('active',m==='live');$('status').textContent=m==='sample'?'SAMPLE MODE':'LIVE MT5 MODE'}
-function sampleMode(){setMode('sample');candles=makeSample();$('notice').textContent='Simulated sample candles — not real prices or trade signals.';analyze()}
+
+function setMode(m){
+ mode=m;
+
+ $('sampleBtn').classList.toggle('active',m==='sample');
+ $('liveBtn').classList.toggle('active',m==='live');
+
+ $('status').textContent=
+  m==='sample'?'SAMPLE MODE':'LIVE MT5 MODE';
+}
+
+function sampleMode(){
+
+ setMode('sample');
+
+ candles=makeSample();
+
+ $('notice').textContent=
+  'Simulated sample candles — not real prices or trade signals.';
+
+ analyze();
+}
+
+// Fetch the exact selected symbol from Render.
 async function liveMode(){
- setMode('live');$('notice').textContent='Checking the MT5 receiver…';
+
+ setMode('live');
+
+ const symbol=getBrokerSymbol();
+ const timeframe=$('tf').value;
+
+ $('notice').textContent=
+  'Connecting to Exness MT5: '+symbol+' · '+timeframe+'…';
+
+ $('refresh').disabled=true;
+
  try{
-  const res=await fetch(API,{cache:'no-store'}),data=await res.json();
-  if(!data.available||!data.data){$('notice').textContent=data.message||'No MT5 data received yet. Check that MT5 is connected and the market is open.';return}
-  const symbol=data.data.symbol||'';
-  if($('symbol').value!==symbol){$('notice').textContent='Live bridge currently provides '+symbol+'. Select '+symbol+' to view live data.';return}
-  const tf='PERIOD_'+$('tf').value,arr=data.data.timeframes?.[tf];
-  if(!Array.isArray(arr)||!arr.length){$('notice').textContent='No live candles received for '+$('tf').value+'.';return}
-  candles=arr.map(x=>({time:+x.time,open:+x.open,high:+x.high,low:+x.low,close:+x.close})).filter(x=>Number.isFinite(x.close));
-  $('notice').textContent='Live MT5 data received for '+symbol+' · '+$('tf').value+'.';analyze();
- }catch(e){$('notice').textContent='Could not reach the MT5 data service. Check your connection and try again.'}
+
+  const response=await fetch(
+   API+'/'+encodeURIComponent(symbol),
+   {cache:'no-store'}
+  );
+
+  if(!response.ok){
+   throw new Error('Server returned HTTP '+response.status);
+  }
+
+  const result=await response.json();
+
+  if(!result.available){
+   candles=[];
+   draw();
+
+   $('notice').textContent=
+    'No live data received for '+symbol+
+    '. Make sure the MT5 bridge is sending this symbol.';
+
+   return;
+  }
+
+  const market=result.market_data||result.data;
+
+  if(!market){
+   throw new Error('Market data is missing from the server response.');
+  }
+
+  const tf='PERIOD_'+timeframe;
+  const arr=market.timeframes?.[tf];
+
+  if(!Array.isArray(arr)||!arr.length){
+   candles=[];
+   draw();
+
+   $('notice').textContent=
+    'MT5 has no '+timeframe+' candles for '+symbol+
+    '. Try another timeframe.';
+
+   return;
+  }
+
+  candles=arr.map(x=>({
+   time:+x.time,
+   open:+x.open,
+   high:+x.high,
+   low:+x.low,
+   close:+x.close,
+   tick_volume:+(x.tick_volume||0)
+  })).filter(x=>
+   Number.isFinite(x.close)&&
+   Number.isFinite(x.open)&&
+   Number.isFinite(x.high)&&
+   Number.isFinite(x.low)
+  );
+
+  if(candles.length<20){
+   $('notice').textContent=
+    'Not enough live candles for analysis.';
+   return;
+  }
+
+  $('notice').textContent=
+   'LIVE DATA CONNECTED ✓ '+symbol+
+   ' · '+timeframe+
+   ' · '+candles.length+' candles'+
+   ' · Updated '+result.received_at;
+
+  analyze();
+
+ }catch(error){
+
+  $('notice').textContent=
+   'Connection error: '+error.message+
+   '. Check your internet connection and Render service.';
+
+  console.error('GOLD MASTER LIVE ERROR:',error);
+
+ }finally{
+
+  $('refresh').disabled=false;
+
+ }
 }
-$('sampleBtn').onclick=sampleMode;$('liveBtn').onclick=liveMode;$('refresh').onclick=()=>mode==='sample'?sampleMode():liveMode();
-$('tf').onchange=()=>mode==='sample'?sampleMode():liveMode();
-$('symbol').onchange=()=>mode==='sample'?sampleMode():liveMode();
-$('csv').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;const lines=(await f.text()).trim().split(/\r?\n/);let rows=lines.slice(1).map(line=>line.split(','));
- candles=rows.map(r=>({time:r[0],open:+r[1],high:+r[2],low:+r[3],close:+r[4]})).filter(x=>Number.isFinite(x.close)&&Number.isFinite(x.high)&&Number.isFinite(x.low));
- setMode('sample');$('notice').textContent='CSV candles loaded.';analyze();
+
+$('sampleBtn').onclick=sampleMode;
+$('liveBtn').onclick=liveMode;
+
+$('refresh').onclick=()=>{
+ mode==='sample'?sampleMode():liveMode();
 };
-$('export').onclick=()=>{if(!lastAnalysis)return;let blob=new Blob([JSON.stringify(lastAnalysis,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gold-master-analysis.json';a.click();URL.revokeObjectURL(a.href)};
-window.addEventListener('resize',draw);sampleMode();
+
+$('tf').onchange=()=>{
+ mode==='sample'?sampleMode():liveMode();
+};
+
+$('symbol').onchange=()=>{
+ mode==='sample'?sampleMode():liveMode();
+};
+
+$('csv').onchange=async e=>{
+
+ const f=e.target.files[0];
+ if(!f)return;
+
+ const lines=(await f.text()).trim().split(/\r?\n/);
+ const rows=lines.slice(1).map(line=>line.split(','));
+
+ candles=rows.map(r=>({
+  time:r[0],
+  open:+r[1],
+  high:+r[2],
+  low:+r[3],
+  close:+r[4]
+ })).filter(x=>
+  Number.isFinite(x.close)&&
+  Number.isFinite(x.high)&&
+  Number.isFinite(x.low)&&
+  Number.isFinite(x.open)
+ );
+
+ setMode('sample');
+
+ $('notice').textContent='CSV candles loaded.';
+ analyze();
+};
+
+$('export').onclick=()=>{
+
+ if(!lastAnalysis)return;
+
+ let blob=new Blob(
+  [JSON.stringify(lastAnalysis,null,2)],
+  {type:'application/json'}
+ );
+
+ let a=document.createElement('a');
+
+ a.href=URL.createObjectURL(blob);
+ a.download='gold-master-analysis.json';
+ a.click();
+
+ URL.revokeObjectURL(a.href);
+};
+
+window.addEventListener('resize',draw);
+
+sampleMode();
 </script>
+
 </body>
 </html>
