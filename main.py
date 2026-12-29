@@ -1,30 +1,55 @@
 
 import os
-import hmac
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 app = FastAPI(
     title="GOLD MASTER AI API",
-    version="1.0.0",
-    description="Read-only MT5 market-data receiver.",
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["*"],
+    version="2.0.0",
+    description="Multi-market MT5 data receiver for GOLD MASTER AI."
 )
 
 API_TOKEN = os.getenv("API_TOKEN", "").strip()
 
-_latest_payload: Optional[dict[str, Any]] = None
-_received_at: Optional[str] = None
+ALLOWED_SYMBOLS = {
+    "XAUUSDm",
+    "EURUSDm",
+    "GBPUSDm",
+    "USDJPYm",
+    "USDCHFm",
+    "AUDUSDm",
+    "USDCADm"
+}
+
+# Store the latest data separately for every symbol.
+markets: dict[str, dict[str, Any]] = {}
+
+
+class MarketData(BaseModel):
+    app: str
+    broker: str
+    platform: str
+    symbol: str
+    time: int
+    bid: float
+    ask: float
+    timeframes: dict[str, Any]
+
+
+def check_token(authorization: str | None):
+    if not API_TOKEN:
+        return
+
+    expected = f"Bearer {API_TOKEN}"
+
+    if authorization != expected:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid API token"
+        )
 
 
 @app.get("/")
@@ -32,7 +57,8 @@ def home():
     return {
         "ok": True,
         "app": "GOLD MASTER AI",
-        "message": "API is running."
+        "version": "2.0.0",
+        "message": "Multi-market API is running."
     }
 
 
@@ -41,60 +67,91 @@ def health():
     return {
         "ok": True,
         "status": "healthy",
-        "app": "GOLD MASTER AI"
+        "markets_received": len(markets)
     }
 
 
 @app.post("/api/mt5/market-data")
 def receive_market_data(
-    payload: dict[str, Any],
-    authorization: Optional[str] = Header(default=None)
+    data: MarketData,
+    authorization: str | None = Header(default=None)
 ):
-    global _latest_payload, _received_at
+    check_token(authorization)
 
-    if API_TOKEN:
-        expected = f"Bearer {API_TOKEN}"
+    symbol = data.symbol.strip()
 
-        if not authorization or not hmac.compare_digest(
-            authorization.strip(), expected
-        ):
-            raise HTTPException(
-                status_code=401,
-                detail="Invalid or missing API token"
-            )
-
-    symbol = str(payload.get("symbol", "")).strip()
-
-    if not symbol:
+    if symbol not in ALLOWED_SYMBOLS:
         raise HTTPException(
             status_code=400,
-            detail="Missing market symbol"
+            detail=f"Unsupported symbol: {symbol}"
         )
 
-    _latest_payload = payload
-    _received_at = datetime.now(timezone.utc).isoformat()
+    market_payload = data.model_dump()
+
+    markets[symbol] = {
+        "received_at": datetime.now(timezone.utc).isoformat(),
+        "market_data": market_payload
+    }
 
     return {
         "ok": True,
-        "message": "MT5 market data received",
+        "message": "Market data received successfully.",
         "symbol": symbol,
-        "received_at": _received_at
+        "markets_received": len(markets)
     }
 
 
 @app.get("/api/mt5/latest-data")
-def latest_market_data():
-    if _latest_payload is None:
+def latest_data():
+    if not markets:
         return {
             "ok": True,
             "available": False,
-            "message": "No MT5 data received yet"
+            "message": "No MT5 data received yet."
+        }
+
+    # Preserve the old endpoint's single-market response.
+    latest_symbol = max(
+        markets,
+        key=lambda symbol: markets[symbol]["received_at"]
+    )
+
+    latest = markets[latest_symbol]
+
+    return {
+        "ok": True,
+        "available": True,
+        "received_at": latest["received_at"],
+        "market_data": latest["market_data"],
+        "markets_received": len(markets),
+        "symbols": list(markets.keys())
+    }
+
+
+@app.get("/api/mt5/all-data")
+def all_market_data():
+    return {
+        "ok": True,
+        "available": bool(markets),
+        "markets_received": len(markets),
+        "markets": markets
+    }
+
+
+@app.get("/api/mt5/latest-data/{symbol}")
+def symbol_data(symbol: str):
+    symbol = symbol.strip()
+
+    if symbol not in markets:
+        return {
+            "ok": True,
+            "available": False,
+            "symbol": symbol,
+            "message": "No data received for this symbol yet."
         }
 
     return {
         "ok": True,
         "available": True,
-        "received_at": _received_at,
-        "market_data": _latest_payload
+        **markets[symbol]
     }
-    
