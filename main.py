@@ -4,12 +4,24 @@ from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 app = FastAPI(
     title="GOLD MASTER AI API",
-    version="2.0.0",
+    version="2.1.0",
     description="Multi-market MT5 data receiver for GOLD MASTER AI."
+)
+
+# Allow the Netlify dashboard to communicate with Render.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://curious-valkyrie-577aab.netlify.app"
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
 )
 
 API_TOKEN = os.getenv("API_TOKEN", "").strip()
@@ -57,7 +69,7 @@ def home():
     return {
         "ok": True,
         "app": "GOLD MASTER AI",
-        "version": "2.0.0",
+        "version": "2.1.0",
         "message": "Multi-market API is running."
     }
 
@@ -67,7 +79,8 @@ def health():
     return {
         "ok": True,
         "status": "healthy",
-        "markets_received": len(markets)
+        "markets_received": len(markets),
+        "symbols": list(markets.keys())
     }
 
 
@@ -110,19 +123,23 @@ def latest_data():
             "message": "No MT5 data received yet."
         }
 
-    # Preserve the old endpoint's single-market response.
     latest_symbol = max(
         markets,
         key=lambda symbol: markets[symbol]["received_at"]
     )
 
     latest = markets[latest_symbol]
+    market_payload = latest["market_data"]
 
     return {
         "ok": True,
         "available": True,
         "received_at": latest["received_at"],
-        "market_data": latest["market_data"],
+
+        # Both names are provided for compatibility.
+        "market_data": market_payload,
+        "data": market_payload,
+
         "markets_received": len(markets),
         "symbols": list(markets.keys())
     }
@@ -150,8 +167,14 @@ def symbol_data(symbol: str):
             "message": "No data received for this symbol yet."
         }
 
+    latest = markets[symbol]
+    market_payload = latest["market_data"]
+
     return {
         "ok": True,
         "available": True,
-        **markets[symbol]
+        "received_at": latest["received_at"],
+        "symbol": symbol,
+        "market_data": market_payload,
+        "data": market_payload
     }
