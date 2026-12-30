@@ -17,11 +17,13 @@ app = FastAPI(
     description="Multi-market MT5 data receiver and USD economic calendar proxy."
 )
 
-# Allow the Netlify dashboard to communicate with Render.
+# Allow GOLD MASTER AI Netlify dashboards to communicate with Render.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "https://curious-valkyrie-577aab.netlify.app"
+        "https://curious-valkyrie-577aab.netlify.app",
+        "https://merry-entremet-24ec12.netlify.app",
+        "https://eloquent-parfait-ef8ae2.netlify.app"
     ],
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
