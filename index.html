@@ -1,431 +1,145 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1220">
-<title>GOLD MASTER AI</title>
-<style><!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
 <title>GOLD MASTER AI</title>
 <style>
-:root{--bg:#080d18;--surface:#111a2b;--surface2:#172238;--line:#29364d;--gold:#f4c45e;--muted:#9aa8bd;--text:#f3f5fb;--green:#27d49a;--red:#ff5574;--blue:#5b9cff}
-[data-theme=light]{--bg:#edf2f7;--surface:#fff;--surface2:#f5f8fc;--line:#d7e0ea;--gold:#16865b;--muted:#617286;--text:#142235}
-[data-theme=green]{--bg:#07111e;--surface:#0d1a2a;--surface2:#122238;--line:#20344b;--gold:#58b995;--muted:#91a3b8;--text:#edf3fa}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,Arial,sans-serif}
-.app{width:100%;max-width:none;margin:0;padding:0;min-height:100vh;display:grid;grid-template-columns:210px minmax(0,1fr)}
-.sidebar{background:#081525;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:18px;min-height:100vh}
-.brand{display:flex;align-items:center;gap:10px;padding:4px 4px 20px;border-bottom:1px solid var(--line)}
-.logo{width:45px;height:45px;border-radius:13px;background:linear-gradient(145deg,#318a6c,#205d4b);display:grid;place-items:center;color:#f0fff8;font-weight:900;font-size:20px}
-h1{font-size:16px;color:var(--gold);margin:0}
-.sub,.muted,.note,small{color:var(--muted)}
-.sub{font-size:11px;margin-top:5px}
-.side-nav{display:grid;gap:7px}
-.navbtn{width:100%;text-align:left;background:transparent;border:1px solid transparent;color:var(--muted);padding:12px;border-radius:9px}
-.navbtn.active{background:#12342f;border-color:#246b55;color:#dff8ec}
-.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:12px;line-height:1.8}
-.mainarea{min-width:0;padding:16px 20px 12px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 0 14px}
-.headright,.toolbar,.charthead{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.headright{justify-content:flex-end}
-button,select,input{font:inherit;background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:38px}
-button{cursor:pointer}
-.primary{background:#174b3b;color:#dff8ec;border-color:#286c53;font-weight:700}
-.selected{border-color:#2c8b68;color:#a5e8c8}
-.status{font-size:12px;color:var(--muted)}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8a98a8;margin-right:6px}
-.dot.live{background:var(--green)}
-.dot.bad{background:var(--red)}
-.view{display:none}
-.view.active{display:block}
-.toolbar{margin:13px 0}
-.toolbar label{font-size:11px;color:var(--muted);letter-spacing:.06em}
-.toolbar select{min-width:105px}
-.notice{padding:9px 12px;background:var(--surface);border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:12px;margin:10px 0 13px}
-.summary{display:grid;grid-template-columns:1.25fr 1fr 1fr .9fr;gap:12px;margin:12px 0}
-.panel,.stat,.level,.setting,.chartwrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}
-.panel-label,.stat small,.level small{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
-.big-price{font-size:clamp(27px,3vw,40px);font-weight:800;letter-spacing:-.03em}
-.delta{color:var(--green);font-weight:700;margin-top:3px}
-.signal{font-size:clamp(30px,3.4vw,46px);font-weight:850;letter-spacing:-.03em}
-.buy{color:var(--green)}
-.sell{color:var(--red)}
-.reason{color:var(--muted);line-height:1.45;margin-top:5px;font-size:12px}
-.strength-num{font-size:30px;font-weight:800}
-.meter{height:9px;background:#1b2b40;border-radius:99px;overflow:hidden;margin-top:9px}
-.meter>span{display:block;height:100%;width:0;background:var(--green);border-radius:99px}
-.trend-value{font-size:20px;font-weight:750}
-.dashboard-grid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px;align-items:stretch}
-.chartwrap{margin:0;padding:12px}
-.charthead{justify-content:space-between;margin-bottom:8px}
-.chart-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.chart-tabs span{padding:6px 10px;border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:12px}
-.chart-tabs span.active{background:#123b32;color:#b7f0d5;border-color:#286c53}
-#chart{width:100%;height:350px;display:block}
-.right-stack{display:grid;gap:12px;align-content:start}
-.powerbar{display:flex;height:32px;border-radius:7px;overflow:hidden;margin-top:10px;background:#263449}
-.powerbar .buy-power,.powerbar .sell-power{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px}
-.buy-power{background:#159d6b}
-.sell-power{background:#d64b57}
-.keyrow{display:flex;justify-content:space-between;gap:8px;margin:12px 0;font-weight:650}
-.keyrow span:first-child{color:var(--muted)}
-.keyrow .stop{color:var(--red)}
-.indicators{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
-.indicator{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:11px;min-width:0}
-.indicator strong{display:block;font-size:17px;margin-top:5px}
-.mini-line{height:24px;margin-top:8px;border-bottom:2px solid #268b6c;opacity:.8}
-.bottom-grid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:10px;margin-top:12px}
-.bottom-grid .panel{min-height:100px}
-.section-title{font-size:15px;margin:18px 0 10px}
-.stats,.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
-.stat strong,.level strong{font-size:15px;overflow-wrap:anywhere}
-.note{font-size:12px;line-height:1.55}
-.settingsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
-.setting h3{font-size:14px;margin:0 0 8px}
-.setting p{color:var(--muted);font-size:12px;line-height:1.5}
-.setting select{width:100%}
-.switchrow{display:flex;justify-content:space-between;gap:10px;margin:12px 0}
-.switchrow input{min-height:0;width:18px;height:18px}
-footer{padding:14px 0 4px;color:var(--muted);font-size:10px;line-height:1.6}
-@media(max-width:1050px){
-.app{grid-template-columns:170px minmax(0,1fr)}
-.mainarea{padding:13px}
-.summary{grid-template-columns:repeat(2,minmax(0,1fr))}
-.dashboard-grid{grid-template-columns:minmax(0,1fr) 220px}
-.indicators{grid-template-columns:repeat(2,minmax(0,1fr))}
-.bottom-grid{grid-template-columns:1fr 1fr}
-}
-@media(max-width:700px){
-.app{display:block}
-.sidebar{min-height:0;padding:10px 12px;display:block;border-right:0;border-bottom:1px solid var(--line)}
-.brand{padding:0 0 9px;border-bottom:0}
-.logo{width:36px;height:36px}
-.side-nav{display:flex;overflow:auto;gap:5px}
-.navbtn{width:auto;white-space:nowrap;padding:8px 10px;font-size:12px}
-.side-bottom{display:none}
-.mainarea{padding:10px}
-.summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.dashboard-grid{grid-template-columns:1fr}
-.right-stack{grid-template-columns:1fr 1fr}
-.indicators{grid-template-columns:repeat(2,minmax(0,1fr))}
-.bottom-grid{grid-template-columns:1fr}
-.toolbar{gap:6px}
-.toolbar select{min-width:88px}
-.stats,.levels{grid-template-columns:repeat(2,minmax(0,1fr))}
-#chart{height:245px}
-.topbar{padding-bottom:10px}
-}
-.upgrade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
-.upgrade-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}
-.upgrade-card h3{font-size:14px;margin:0 0 9px}
-.upgrade-card p{font-size:12px;color:var(--muted);line-height:1.5}
-.mtf-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
-.mtf-cell{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:9px;text-align:center}
-.mtf-cell b{display:block;margin-top:5px;font-size:12px}
-.quality-list{display:grid;gap:7px}
-.quality-row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:6px 0;font-size:12px}
-.quality-ok{color:var(--green)}
-.quality-no{color:var(--red)}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.form-grid label{display:grid;gap:5px;color:var(--muted);font-size:12px}
-.form-grid input,.form-grid select{width:100%;min-width:0}
-.result-number{font-size:24px;font-weight:800;color:var(--green);margin-top:8px}
-.table-wrap{overflow:auto}
-table.gm-table{width:100%;border-collapse:collapse;font-size:12px}
-table.gm-table th,table.gm-table td{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}
-table.gm-table th{color:var(--muted);font-weight:600}
-.action-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-.tiny-btn{padding:7px 9px;min-height:30px;font-size:11px}
-.pill-status{display:inline-block;padding:3px 7px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);font-size:11px}
-@media(max-width:700px){
-.upgrade-grid{grid-template-columns:1fr}
-.mtf-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.form-grid{grid-template-columns:1fr}
-}
- </style><style>
-:root{color-scheme:dark}
-body{background:radial-gradient(ellipse at 50% -20%,#1b2942 0%,var(--bg) 58%);font-family:Inter,system-ui,-apple-system,Arial,sans-serif}
-.sidebar{background:#0b1220;border-right-color:#27344b}
-.logo{background:linear-gradient(145deg,#f7d477,#b77d20);color:#171b25;box-shadow:0 5px 20px #dcae3a30}
-h1{color:#f4c45e;letter-spacing:.04em}
-.navbtn.active{background:#2a2417;border-color:#7b612d;color:#ffdf91}
-.primary{background:linear-gradient(135deg,#f6d27c,#d99e35);color:#1b1b20;border-color:#e8bb59}
-.selected,.chart-tabs span.active{border-color:#c89a3d;color:#ffe19a;background:#302817}
-.panel,.stat,.level,.setting,.chartwrap,.upgrade-card,.indicator{border-radius:16px;border-color:#2a3850;box-shadow:0 8px 24px #00000018}
-.summary .panel{background:linear-gradient(150deg,#17243a,#101929)}
-.signal{letter-spacing:.02em}
-.meter>span{background:linear-gradient(90deg,#d89e36,#ffdb83)}
-.mobile-nav{display:none}
-@media(max-width:700px){
-.mobile-nav{display:flex;position:sticky;bottom:0;z-index:20;justify-content:space-around;background:#0b1220;border-top:1px solid #29364d;padding:7px 2px;gap:2px}
-.mobile-nav button{background:transparent;border:0;padding:6px 3px;min-height:42px;font-size:10px;display:grid;gap:2px;justify-items:center;color:#9aa8bd}
-.mobile-nav button.active{color:#f4c45e}
-.nav-ico{font-size:17px}
-}
+:root{--bg:#08111f;--panel:#111d30;--panel2:#17263c;--line:#263750;--text:#edf4ff;--muted:#91a4bd;--green:#21c58b;--red:#ff6377;--gold:#f3c969}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif}
+header{padding:16px;background:#0d192b;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.brand{font-weight:900;letter-spacing:1px;font-size:18px}.sub{color:var(--muted);font-size:11px;margin-top:5px}
+.wrap{max-width:1100px;margin:auto;padding:14px}.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.status{border:1px solid var(--line);border-radius:30px;padding:7px 10px;color:var(--muted);font-size:11px}.status.ok{color:var(--green);border-color:#176c55}.status.bad{color:var(--red);border-color:#7c3342}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.toolbar select,.toolbar button,input,select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;min-height:40px}
+button{cursor:pointer;background:#176c55;color:white;border:0;border-radius:9px;padding:10px 13px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}
+.card small,.muted{color:var(--muted)}.big{font-size:22px;font-weight:900;margin-top:8px;overflow-wrap:anywhere}.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}
+.layout{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:10px}.panel h3{font-size:14px;margin:0 0 12px}.chart-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+canvas{width:100%;height:260px;display:block;background:#0b1728;border-radius:9px;margin-top:10px}
+.level{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.level:last-child{border:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.notice{color:var(--muted);font-size:12px;line-height:1.5}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;background:#091321;padding:10px;border-radius:8px;color:#b9cbe0;font-size:11px}
+.settings{margin-top:12px}.settings input{width:100%;margin:8px 0}.footer{padding:18px;text-align:center;color:var(--muted);font-size:11px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}.two{grid-template-columns:1fr}canvas{height:230px}}
 </style>
 </head>
 <body>
-<div class="app">
-<aside class="sidebar">
-<div class="brand">
-<div class="logo">GM</div>
-<div>
-<h1>GOLD MASTER AI</h1>
-<div class="sub">Live Market Analysis</div>
-</div>
-</div>
-<nav class="side-nav">
-<button class="navbtn active" data-view="dashboard">⌂ Dashboard</button>
-<button class="navbtn" data-view="markets">◈ Markets</button>
-<button class="navbtn" data-view="alerts">♧ Alerts</button>
-<button class="navbtn" data-view="risk">◉ Risk</button>
-<button class="navbtn" data-view="performance">▤ Performance</button>
-<button class="navbtn" data-view="settings">⚙ Settings</button>
-</nav>
-<div class="side-bottom">
-GOLD MASTER AI<br>
-Manual trading intelligence<br>
-MT5 · Exness
-</div>
-</aside>
-<main class="mainarea">
-<header class="topbar">
-<div>
-<h1>GOLD MASTER AI</h1>
-<div class="sub">Professional trading intelligence terminal</div>
-</div>
-<div class="headright">
-<span class="status"><i class="dot" id="dot"></i><span id="status">CONNECTING</span></span>
-<span class="pill-status">MT5 · Exness</span>
-</div>
-</header>
-
-<section id="dashboard" class="view active">
-<div class="toolbar">
-<label>SYMBOL</label>
-<select id="symbol">
-<option value="XAUUSDm">XAUUSDm · Gold</option>
-</select>
-<label>TIMEFRAME</label>
-<select id="tf">
-<option>M15</option><option>M30</option><option selected>H1</option><option>H4</option><option>D1</option>
-</select>
-<button id="refresh" class="primary">↻ Refresh</button>
-<span class="status">Auto refresh: ON</span>
-</div>
-<div class="notice" id="notice">Connecting to MT5 bridge…</div>
-<div class="summary">
-<div class="panel">
-<div class="panel-label">Gold (XAUUSDm)</div>
-<div class="big-price" id="close">—</div>
-<div class="delta" id="priceMeta">Waiting for live market data</div>
-</div>
-<div class="panel">
-<div class="panel-label">Current Signal</div>
-<div class="signal" id="signal">WAIT</div>
-<div class="reason" id="reason">Waiting for enough candles to analyse.</div>
-</div>
-<div class="panel">
-<div class="panel-label">Signal Strength</div>
-<div class="strength-num" id="strengthValue">—</div>
-<div class="meter"><span id="strengthBar"></span></div>
-<div class="reason" id="strengthText">Waiting for indicator readings</div>
-</div>
-<div class="panel">
-<div class="panel-label">Market Trend</div>
-<div class="trend-value" id="trendValue">—</div>
-<div class="reason" id="trendText">Trend will appear with live candles</div>
-</div>
-</div>
-<div class="upgrade-grid">
-<div class="upgrade-card">
-<h3>Multi-timeframe intelligence</h3>
-<p>Trend alignment calculated from the live candles received from MT5.</p>
-<div class="mtf-grid" id="mtfGrid">
-<div class="mtf-cell">M15<b>Waiting</b></div>
-<div class="mtf-cell">M30<b>Waiting</b></div>
-<div class="mtf-cell">H1<b>Waiting</b></div>
-<div class="mtf-cell">H4<b>Waiting</b></div>
-<div class="mtf-cell">D1<b>Waiting</b></div>
-</div>
-</div>
-<div class="upgrade-card">
-<h3>Signal quality filter</h3>
-<p>Signals require trend, structure, pullback and candle confirmation. Strength is confluence, not win probability.</p>
-<div class="quality-list" id="qualityList">
-<div class="quality-row"><span>Waiting for live candles</span><b>—</b></div>
-</div>
-</div>
-</div>
-<div class="dashboard-grid">
-<div class="chartwrap">
-<div class="charthead">
-<strong>PRICE CHART</strong>
-<span class="status" id="chartCaption">MT5 candle data</span>
-</div>
-<div class="chart-tabs">
-<span>M15</span><span>M30</span><span class="active">H1</span><span>H4</span><span>D1</span>
-</div>
-<canvas id="chart"></canvas>
-</div>
-<div class="right-stack">
-<div class="panel">
-<strong>BUY vs SELL Power</strong>
-<div class="powerbar">
-<div class="buy-power" id="buyPower" style="width:50%">—</div>
-<div class="sell-power" id="sellPower" style="width:50%">—</div>
-</div>
-<p class="note">Based on EMA and RSI alignment</p>
-</div>
-<div class="panel">
-<strong>Key Levels</strong>
-<div class="keyrow"><span>Entry</span><b id="entry">—</b></div>
-<div class="keyrow"><span>Stop Loss</span><b class="stop" id="sl">—</b></div>
-<div class="keyrow"><span>Take Profit</span><b class="buy" id="tp">—</b></div>
-<div class="keyrow"><span>Recent Range</span><b id="range">—</b></div>
-</div>
-</div>
-</div>
-<div class="indicators">
-<div class="indicator"><small>RSI (14)</small><strong id="rsi">—</strong><div class="mini-line"></div></div>
-<div class="indicator"><small>EMA 20 / 50</small><strong id="ema">—</strong><div class="mini-line"></div></div>
-<div class="indicator"><small>ATR (14)</small><strong id="atr">—</strong><div class="mini-line"></div></div>
-<div class="indicator"><small>DATA CANDLES</small><strong id="count">—</strong><div class="mini-line"></div></div>
-</div>
-<div class="bottom-grid">
-<div class="panel">
-<strong>Market Analysis</strong>
-<p class="note" id="analysisText">Analysis will appear when live market data is received.</p>
-</div>
-<div class="panel">
-<strong>Trade Plan · Reference Only · Risk:Reward 1:3</strong>
-<div class="keyrow"><span>Entry</span><b id="entryBottom">—</b></div>
-<div class="keyrow"><span>SL / TP</span><b id="slTpBottom">—</b></div>
-</div>
-<div class="panel">
-<strong>USD News &amp; Calendar</strong>
-<div id="calendarSummary" class="note">Connecting to live USD economic calendar…</div>
-</div>
-</div>
-</section>
-
-<section id="markets" class="view">
-<h2 class="section-title">Available MT5 markets</h2>
-<p class="note">Choose a symbol to request its live candles. A symbol only works if your MT5 bridge is sending it.</p>
-<div id="marketButtons" class="action-row"></div>
-<div id="marketInfo" class="notice">Checking bridge…</div>
-</section>
-
-<section id="alerts" class="view">
-<h2 class="section-title">Alerts</h2>
-<div class="panel">
-<strong>Phone notifications</strong>
-<p class="note">Allow browser notifications while this dashboard is open.</p>
-<button id="enableNotifications" class="primary">Enable notifications</button>
-<div class="switchrow"><span>Enable signal alerts</span><input id="signalAlerts" type="checkbox" checked></div>
-<div class="switchrow"><span>BUY alerts</span><input id="buyAlerts" type="checkbox" checked></div>
-<div class="switchrow"><span>SELL alerts</span><input id="sellAlerts" type="checkbox" checked></div>
-<div id="alertStatus" class="note">No alert yet.</div>
-</div>
-<div class="panel" style="margin-top:12px">
-<strong>USD news protection · Live calendar</strong>
-<p class="note">High-impact USD event warnings are generated 30 minutes before scheduled releases while this dashboard is open.</p>
-<div id="calendarStatus" class="notice">Connecting to USD calendar…</div>
-<div id="calendarEvents" class="table-wrap"></div>
-<div class="action-row">
-<button id="calendarRefresh" class="primary">Refresh calendar</button>
-</div>
-</div>
-</section>
-
-<section id="risk" class="view">
-<h2 class="section-title">Smart risk manager</h2>
-<div class="panel">
-<p class="note">Position sizing is calculated only after you enter your broker's symbol tick specifications. No lot size is guessed.</p>
-<div class="form-grid">
-<label>Account equity / balance<input id="balance" type="number" min="0" placeholder="Account balance"></label>
-<label>Risk per trade (%)<input id="riskPercent" type="number" min="0" max="100" step=".1" value="1"></label>
-<label>Tick size (from MT5 symbol specification)<input id="tickSize" type="number" min="0" step="any"></label>
-<label>Tick value per 1.00 lot (account currency)<input id="tickValue" type="number" min="0" step="any"></label>
-<label>Stop distance (price units)<input id="stopDistance" type="number" min="0" step="any"></label>
-</div>
-<div class="action-row">
-<button id="calculateRisk" class="primary">Calculate risk</button>
-<button id="useSignalStop">Use current signal stop</button>
-</div>
-<div class="upgrade-grid">
-<div class="upgrade-card"><small>Money at risk</small><div class="result-number" id="moneyRisk">—</div></div>
-<div class="upgrade-card"><small>Estimated position size</small><div class="result-number" id="lotSize">—</div></div>
-</div>
-<div id="riskMessage" class="note">Enter balance, tick size, tick value and stop distance.</div>
-</div>
-</section>
-
-<section id="performance" class="view">
-<h2 class="section-title">Signal performance tracker</h2>
-<div class="panel">
-<p class="note">Signals are logged on this device. Mark each completed setup manually; accuracy uses only outcomes you record and is not a promise of future results.</p>
-<div class="stats">
-<div class="stat"><small>Recorded trades</small><strong id="tradeCount">0</strong></div>
-<div class="stat"><small>Wins</small><strong id="winCount">0</strong></div>
-<div class="stat"><small>Losses</small><strong id="lossCount">0</strong></div>
-<div class="stat"><small>Recorded win rate</small><strong id="winRate">—</strong></div>
-</div>
-<div class="action-row">
-<button id="markWin">Mark latest pending as WIN</button>
-<button id="markLoss">Mark latest pending as LOSS</button>
-<button id="markBreakeven">Mark latest pending as BE</button>
-<button id="clearHistory">Clear history</button>
-</div>
-<div class="table-wrap">
-<table class="gm-table">
-<thead><tr><th>Time</th><th>Symbol</th><th>TF</th><th>Signal</th><th>Strength</th><th>Outcome</th></tr></thead>
-<tbody id="tradeRows"><tr><td colspan="6">No signals recorded yet.</td></tr></tbody>
-</table>
-</div>
-</div>
-</section>
-
-<section id="settings" class="view">
-<h2 class="section-title">Settings</h2>
-<div class="settingsgrid">
-<div class="setting">
-<h3>Dashboard appearance</h3>
-<p>Change the background theme.</p>
-<select id="theme">
-<option value="green">Professional green</option>
-<option value="dark">Dark navy</option>
-<option value="light">Light</option>
-</select>
-</div>
-<div class="setting">
-<h3>Data refresh</h3>
-<p>Automatic checks while this page is open.</p>
-<select id="refreshRate">
-<option value="5000">Every 5 seconds</option>
-<option value="10000">Every 10 seconds</option>
-<option value="15000">Every 15 seconds</option>
-<option value="30000">Every 30 seconds</option>
-</select>
-</div>
-<div class="setting">
-<h3>Default market</h3>
-<p>Preferred market to open.</p>
-<select id="defaultMarket">
-<option>XAUUSDm</option><option>EURUSDm</option><option>GBPUSDm</option><option>USDJPYm</option><option>USDCADm</option>
-</select>
-</div>
-<div class="setting">
-<h3>Export analysis</h3>
-<p>Save the latest market analysis.</p>
-<button id="exportAnalysis">Export latest analysis</button>
-</div>
-</div>
-<p class="note">Your theme and selected symbol are saved on this device.</p>
-</section>
-
+<header><div class="topline"><div><div class="brand">GOLD MASTER AI</div><div class="sub">MT5 MARKET INTELLIGENCE · MANUAL TRADING SUPPORT</div></div><div id="connection" class="status">Checking connection…</div></div></header>
+<main class="wrap">
+ <div class="toolbar">
+  <select id="symbol"><option>XAUUSDm</option><option>XAUUSD</option><option>EURUSDm</option><option>GBPUSDm</option><option>USDJPYm</option><option>USDCADm</option></select>
+  <select id="timeframe"><option>M15</option><option>M30</option><option selected>H1</option><option>H4</option><option>D1</option></select>
+  <button id="refresh">Refresh now</button>
+ </div>
+ <section class="grid">
+  <div class="card"><small>MARKET PRICE</small><div class="big gold" id="price">—</div><small id="symbolLabel">Waiting for MT5 data</small></div>
+  <div class="card"><small>MARKET STATUS</small><div class="big" id="marketStatus">—</div><small id="received">No data received</small></div>
+  <div class="card"><small>BUY / SELL BIAS</small><div class="big" id="bias">—</div><small>Based on backend data only</small></div>
+  <div class="card"><small>DATA AGE</small><div class="big" id="age">—</div><small>Latest MT5 update</small></div>
+ </section>
+ <section class="layout">
+  <div class="panel"><div class="chart-head"><h3>PRICE CHART</h3><span class="muted" id="chartCaption">MT5 candle data</span></div><canvas id="chart" width="900" height="330"></canvas><p class="notice" id="chartNote">Waiting for candle data from MT5.</p></div>
+  <div class="panel"><h3>TRADE LEVELS · REFERENCE ONLY</h3>
+   <div class="level"><span class="muted">Entry</span><b id="entry">—</b></div>
+   <div class="level"><span class="muted">Stop loss</span><b class="red" id="sl">—</b></div>
+   <div class="level"><span class="muted">Take profit (1:3)</span><b class="green" id="tp">—</b></div>
+   <div class="level"><span class="muted">RSI</span><b id="rsi">—</b></div>
+   <div class="level"><span class="muted">EMA 20 / 50</span><b id="ema">—</b></div>
+   <div class="level"><span class="muted">ATR</span><b id="atr">—</b></div>
+  </div>
+ </section>
+ <section class="two">
+  <div class="panel"><h3>MARKET ANALYSIS</h3><p class="notice" id="analysis">Analysis will appear when the backend provides market data.</p></div>
+  <div class="panel"><h3>USD NEWS / CALENDAR</h3><p class="notice" id="calendar">Calendar endpoint has not been configured in this frontend. Use the backend's documented calendar route when available.</p></div>
+ </section>
+ <section class="panel settings">
+  <h3>CONNECTION SETTINGS</h3>
+  <p class="notice">Backend API base URL. Do not add /health or /api/mt5/latest-data here.</p>
+  <input id="apiUrl" type="url" inputmode="url" placeholder="https://your-api.onrender.com">
+  <button id="saveUrl">Save API URL</button>
+  <button id="testConnection" style="margin-left:6px;background:#344b6b">Test connection</button>
+  <p class="notice" id="settingsMessage">The dashboard reads the latest MT5 payload from /api/mt5/latest-data.</p>
+ </section>
+ <section class="panel" style="margin-top:10px"><h3>BACKEND DATA DIAGNOSTICS</h3><p class="notice">This shows the latest response received from your API. If it says data unavailable, check that the MT5 bridge/EA is running and sending data.</p><pre id="rawData">No response yet.</pre></section>
+ <p class="footer">GOLD MASTER AI · Decision support only. Signals are not guaranteed. Confirm every setup on MT5 before entering a trade.</p>
+</main>
+<script>
+"use strict";
+const DEFAULT_API="https://gold-master-ai-8fhn.onrender.com";
+const $=id=>document.getElementById(id);
+let timer=null,lastPayload=null,lastReceived=null;
+const saved=localStorage.getItem("gm_api_url");
+$("apiUrl").value=saved||DEFAULT_API;
+$("symbol").value=localStorage.getItem("gm_symbol")||"XAUUSDm";
+$("timeframe").value=localStorage.getItem("gm_tf")||"H1";
+function baseUrl(){return $("apiUrl").value.trim().replace(/\/+$/,"")}
+function setStatus(text,kind){$("connection").textContent=text;$("connection").className="status "+(kind||"")}
+function first(obj,keys){for(const k of keys){if(obj&&obj[k]!==undefined&&obj[k]!==null&&obj[k]!=="")return obj[k]}return null}
+function findNested(obj,keys,depth=0){if(!obj||typeof obj!=="object"||depth>4)return null;const direct=first(obj,keys);if(direct!==null)return direct;for(const v of Object.values(obj)){if(v&&typeof v==="object"){const got=findNested(v,keys,depth+1);if(got!==null)return got}}return null}
+function fmt(v){if(v===null||v===undefined)return "—";if(typeof v==="number")return v.toFixed(v>100?2:5);return String(v)}
+function getCandles(data){return findNested(data,["candles","rates","ohlc","bars"])}
+function drawChart(candles){
+ const c=$("chart"),ctx=c.getContext("2d"),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);
+ ctx.strokeStyle="#20334d";ctx.lineWidth=1;for(let i=1;i<5;i++){let y=i*h/5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+ if(!Array.isArray(candles)||candles.length<2){$("chartNote").textContent="No candle array was found in the latest MT5 response. The live connection can still work; candle field format may need mapping.";return}
+ const rows=candles.slice(-70).map(x=>({o:Number(first(x,["open","o"])),h:Number(first(x,["high","h"])),l:Number(first(x,["low","l"])),c:Number(first(x,["close","c"]))})).filter(x=>[x.o,x.h,x.l,x.c].every(Number.isFinite));
+ if(rows.length<2){$("chartNote").textContent="Candle data received, but its field names are not recognized.";return}
+ const min=Math.min(...rows.map(x=>x.l)),max=Math.max(...rows.map(x=>x.h)),span=max-min||1,pad=18;
+ const y=v=>h-pad-(v-min)/(span)*(h-pad*2),step=w/rows.length,cw=Math.max(3,step*.55);
+ rows.forEach((r,i)=>{const x=i*step+step/2;ctx.strokeStyle=r.c>=r.o?"#21c58b":"#ff6377";ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(x,y(r.h));ctx.lineTo(x,y(r.l));ctx.stroke();let top=y(Math.max(r.o,r.c)),bottom=y(Math.min(r.o,r.c));ctx.fillRect(x-cw/2,top,cw,Math.max(2,bottom-top))});
+ $("chartNote").textContent=`Displaying ${rows.length} recent candles from the backend.`;
+}
+function render(data){
+ lastPayload=data;lastReceived=Date.now();
+ const md= data.market_data||data.data||data.latest||data;
+ const price=findNested(md,["price","last","close","bid"]);
+ const bid=findNested(md,["bid"]),ask=findNested(md,["ask"]);
+ $("price").textContent=fmt(price);
+ $("symbolLabel").textContent=first(md,["symbol","instrument"])||$("symbol").value;
+ $("marketStatus").textContent=data.available===false?"WAITING":"DATA RECEIVED";
+ $("received").textContent=data.received_at?("Received: "+data.received_at):"Latest payload received";
+ $("age").textContent="Just now";
+ const signal=findNested(md,["signal","direction","bias","trend"]);
+ $("bias").textContent=signal?String(signal).toUpperCase():"Not supplied";
+ const entry=findNested(md,["entry","entry_price"]),sl=findNested(md,["sl","stop_loss","stopLoss"]),tp=findNested(md,["tp","take_profit","takeProfit"]);
+ $("entry").textContent=fmt(entry);$("sl").textContent=fmt(sl);$("tp").textContent=fmt(tp);
+ $("rsi").textContent=fmt(findNested(md,["rsi","rsi_14"]));
+ const e20=findNested(md,["ema20","ema_20"]),e50=findNested(md,["ema50","ema_50"]);
+ $("ema").textContent=e20!==null||e50!==null?fmt(e20)+" / "+fmt(e50):"—";
+ $("atr").textContent=fmt(findNested(md,["atr","atr_14"]));
+ $("analysis").textContent=first(md,["analysis","commentary","reason","message"])||"MT5 data received. The backend has not supplied a written analysis field.";
+ $("chartCaption").textContent=first(md,["timeframe","tf"])||$("timeframe").value;
+ drawChart(getCandles(md));
+ $("rawData").textContent=JSON.stringify(data,null,2);
+ $("marketStatus").className="big green";
+}
+async function testRoot(){
+ const url=baseUrl();if(!url)throw new Error("Enter your backend URL.");
+ const r=await fetch(url+"/",{method:"GET",cache:"no-store"});if(!r.ok)throw new Error("API root returned HTTP "+r.status);
+ return await r.json();
+}
+async function refresh(){
+ const url=baseUrl();if(!url){setStatus("API URL MISSING","bad");return}
+ try{
+  setStatus("Connecting…","");
+  const root=await testRoot();
+  $("settingsMessage").textContent=(root.message||"Backend is responding.")+" Checking MT5 data…";
+  const r=await fetch(url+"/api/mt5/latest-data",{method:"GET",cache:"no-store"});
+  if(!r.ok)throw new Error("Latest-data endpoint returned HTTP "+r.status);
+  const data=await r.json();
+  if(data.available===false){setStatus("API ONLINE · WAITING FOR MT5","");$("marketStatus").textContent="WAITING FOR MT5";$("marketStatus").className="big gold";$("analysis").textContent=data.message||"API is online but has not received MT5 market data yet.";$("rawData").textContent=JSON.stringify(data,null,2);$("age").textContent="—";return}
+  render(data);setStatus("API CONNECTED · MT5 DATA RECEIVED","ok");
+ }catch(e){setStatus("CONNECTION ERROR","bad");$("settingsMessage").textContent=e.message+" Check internet, backend URL, and server availability.";$("rawData").textContent=String(e);$("marketStatus").textContent="ERROR";$("marketStatus").className="big red"}
+}
+$("saveUrl").addEventListener("click",()=>{const u=baseUrl();if(!/^https?:\/\//i.test(u)){ $("settingsMessage").textContent="Enter a full URL beginning with https://";return}localStorage.setItem("gm_api_url",u);$("apiUrl").value=u;$("settingsMessage").textContent="API URL saved on this device.";refresh()});
+$("testConnection").addEventListener("click",async()=>{try{const x=await testRoot();setStatus("API ONLINE","ok");$("settingsMessage").textContent=x.message||"Backend responded successfully.";refresh()}catch(e){setStatus("CONNECTION ERROR","bad");$("settingsMessage").textContent=e.message}});
+$("refresh").addEventListener("click",refresh);
+$("symbol").addEventListener("change",()=>{localStorage.setItem("gm_symbol",$("symbol").value);refresh()});
+$("timeframe").addEventListener("change",()=>{localStorage.setItem("gm_tf",$("timeframe").value);refresh()});
+refresh();timer=setInterval(refresh,10000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+</script>
+</body>
+</html>
